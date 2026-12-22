@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>{% block title %}HomeWork Calendar™{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="author" content="Andrew Baran">
+        <meta name="copyright" content="©2026 Andrew Baran all rights reserved. No part of this script may be edited copied, or sold, either for free or for money. Unless, permission is granted. Permission is granted for all to edit the subject names and list quantity(ies).">
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+
+    <body>
+        <div class="header">
+            <a href="/" class="logo">HomeWork Calendar™</a>
+            <div class="header-right">
+                <a href="/subjects">Settings</a>
+                <a href="/about">About</a>
+                <a class="active" href="/">HomeWork Calendar™</a>
+            </div>
+        </div>
+
+        <main>
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer>
+            <h2>This web page was created by: Andrew Baran</h2>
+        </footer>
+    </body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Classes - HomeWork Calendar™{% endblock %}
+
+{% block body %}
+<div class="subjects-page">
+    <h1>Classes</h1>
+    <p class="hint">Rename a class, move it up or down, add a new one, or remove it (its tasks go with it).</p>
+
+    <table class="subjects-table">
+        <tr>
+            <th>#</th>
+            <th>Class</th>
+            <th>Order</th>
+            <th>Delete</th>
+        </tr>
+
+        {% for s in subjects %}
+        <tr>
+            <td class="num">{{ loop.index }}</td>
+            <td>
+                <form method="post" action="/subjects/rename/{{ s['subject_id'] }}" class="rename-form">
+                    <input type="text" name="subject_name" value="{{ s['subject_name'] }}" autocomplete="off">
+                    <button type="submit">Save</button>
+                </form>
+            </td>
+            <td class="order">
+                {% if not loop.first %}
+                <a href="/subjects/move/{{ s['subject_id'] }}/up" title="Move up">▲</a>
+                {% endif %}
+                {% if not loop.last %}
+                <a href="/subjects/move/{{ s['subject_id'] }}/down" title="Move down">▼</a>
+                {% endif %}
+            </td>
+            <td class="del">
+                <form method="post" action="/subjects/delete/{{ s['subject_id'] }}"
+                      onsubmit="return confirm('Delete this class and all its tasks?');">
+                    <button type="submit" class="danger">×</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <form method="post" action="/subjects/add" class="add-form">
+        <input type="text" name="subject_name" placeholder="new class name" autocomplete="off" required>
+        <button type="submit">Add class</button>
+    </form>
+
+    <div class="db-box">
+        <h2>Database (.db)</h2>
+        <p class="hint">Everything — classes and their tasks for the week — is saved in <code>tracker.db</code>.
+        Export downloads that whole file; import replaces it with a file you picked.</p>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <p><a class="button" href="/export">Export tracker.db</a></p>
+        <form method="post" action="/import" enctype="multipart/form-data" class="add-form">
+            <input type="file" name="db_file" accept=".db,.sqlite,.sqlite3" required>
+            <button type="submit">Import .db</button>
+        </form>
+    </div>
+
+    <p><a href="/">Back to the calendar</a></p>
+</div>
+{% endblock %}

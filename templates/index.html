@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="table-wrap">
+    <table>
+        <tr>
+            <th class="check-col"><span title="Done">✓</span></th>
+            <th>Class</th>
+            {% for d in days %}
+            <th>{{ d }}</th>
+            {% endfor %}
+        </tr>
+
+        {% for s in subjects %}
+        <tr>
+            <td class="check-col">
+                <input type="checkbox" id="subject-{{ s['subject_id'] }}" value="done">
+            </td>
+            <td class="class-name"><label for="subject-{{ s['subject_id'] }}">{{ s['subject_name'] }}</label></td>
+            {% for d in range(7) %}
+            <td>
+                {% for t in tasks.get(s['subject_id'], {}).get(d, []) %}
+                <div class="task {{ 'done' if t['done'] else '' }}">
+                    <a href="/toggle/{{ t['task_id'] }}">{{ '✅' if t['done'] else '⬜' }}</a>
+                    <span class="task-text">{{ t['text'] }}</span>
+                    <a class="delete" href="/delete/{{ t['task_id'] }}" title="Delete">×</a>
+                </div>
+                {% endfor %}
+                <form method="post" action="/add">
+                    <input type="hidden" name="subject_id" value="{{ s['subject_id'] }}">
+                    <input type="hidden" name="day" value="{{ d }}">
+                    <input type="text" name="text" placeholder="add task…" autocomplete="off">
+                </form>
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 
 {% block body %}
+<div class="header">
+            <a href="/" class="logo">HomeWork Calendar™</a>
+            <div class="header-right">
+                <a href="/subjects">Settings</a>
+                <a href="/about">About</a>
+                <a class="active" href="/">Calendar</a>
+            </div>
+        </div>
+<form method="post" action="/save" id="grid-form">
 <div class="table-wrap">
     <table>
         <tr>
@@ -11,30 +20,60 @@
             {% endfor %}
         </tr>
 
-        {% for s in subjects %}
+        {% for row in rows %}
         <tr>
             <td class="check-col">
-                <input type="checkbox" id="subject-{{ s['subject_id'] }}" value="done">
+                <input type="checkbox" id="subject-{{ row.subject_id }}" value="done">
             </td>
-            <td class="class-name"><label for="subject-{{ s['subject_id'] }}">{{ s['subject_name'] }}</label></td>
+            <td class="class-name"><label for="subject-{{ row.subject_id }}">{{ row.subject_name }}</label></td>
             {% for d in range(7) %}
-            <td>
-                {% for t in tasks.get(s['subject_id'], {}).get(d, []) %}
-                <div class="task {{ 'done' if t['done'] else '' }}">
-                    <a href="/toggle/{{ t['task_id'] }}">{{ '✅' if t['done'] else '⬜' }}</a>
-                    <span class="task-text">{{ t['text'] }}</span>
-                    <a class="delete" href="/delete/{{ t['task_id'] }}" title="Delete">×</a>
+            {% set cell = row.cells[d] %}
+            <td class="grid-cell">
+                <div class="task-list" data-subject="{{ row.subject_id }}" data-day="{{ d }}">
+                    {% for t in cell %}
+                    <div class="task {{ 'done' if t['done'] else '' }}">
+                        <a class="tick" href="/toggle/{{ t['task_id'] }}" title="Tick on the calendar">{{ '✅' if t['done'] else '⬜' }}</a>
+                        <span class="task-text">{{ t['text'] }}</span>
+                        <a class="delete" href="/delete/{{ t['task_id'] }}" title="Delete">×</a>
+                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
-                <form method="post" action="/add">
-                    <input type="hidden" name="subject_id" value="{{ s['subject_id'] }}">
-                    <input type="hidden" name="day" value="{{ d }}">
-                    <input type="text" name="text" placeholder="add task…" autocomplete="off">
-                </form>
+                <textarea name="cell-{{ row.subject_id }}-{{ d }}" rows="1" placeholder=""
+                          autocomplete="off">{{ cell | map(attribute='text') | join('\n') }}</textarea>
+                <input type="hidden" name="done-{{ row.subject_id }}-{{ d }}"
+                       value="{% for t in cell %}{% if t['done'] %}{{ loop.index }},{% endif %}{% endfor %}">
             </td>
             {% endfor %}
         </tr>
         {% endfor %}
     </table>
 </div>
+
+<div class="save-bar">
+    <button type="submit" class="save-btn">💾 Save</button>
+</div>
+</form>
+
+<script>
+// Click a ⬜ / ✅ in a cell to tick it in the box below, so the state is saved with the grid.
+document.querySelectorAll('.task-list').forEach(function (list) {
+    list.addEventListener('click', function (e) {
+        var tick = e.target.closest('.tick');
+        if (!tick) return;
+        e.preventDefault();
+        var cell = list.closest('.grid-cell');
+        var row = tick.closest('.task');
+        var tasks = Array.prototype.slice.call(list.querySelectorAll('.task'));
+        var index = tasks.indexOf(row);              // 0-based line number
+        var hidden = cell.querySelector('input[type="hidden"]');
+        var ticked = hidden.value.split(',').filter(function (v) { return v.trim() !== ''; });
+        var n = String(index + 1);
+        var at = ticked.indexOf(n);
+        if (at === -1) { ticked.push(n); row.classList.add('done'); tick.textContent = '✅'; }
+        else { ticked.splice(at, 1); row.classList.remove('done'); tick.textContent = '⬜'; }
+        ticked.sort(function (a, b) { return a - b; });
+        hidden.value = ticked.join(',');
+    });
+});
+</script>
 {% endblock %}

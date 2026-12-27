@@ -3,15 +3,21 @@
 {% block title %}Classes - HomeWork Calendar™{% endblock %}
 
 {% block body %}
+<div class="header">
+            <a href="/" class="logo">HomeWork Calendar™</a>
+            <div class="header-right">
+                <a class="active" href="/subjects">Settings</a>
+                <a href="/about">About</a>
+                <a href="/">Calendar</a>
+            </div>
+        </div>
 <div class="subjects-page">
     <h1>Classes</h1>
-    <p class="hint">Rename a class, move it up or down, add a new one, or remove it (its tasks go with it).</p>
 
     <table class="subjects-table">
         <tr>
             <th>#</th>
             <th>Class</th>
-            <th>Order</th>
             <th>Delete</th>
         </tr>
 
@@ -23,14 +29,6 @@
                     <input type="text" name="subject_name" value="{{ s['subject_name'] }}" autocomplete="off">
                     <button type="submit">Save</button>
                 </form>
-            </td>
-            <td class="order">
-                {% if not loop.first %}
-                <a href="/subjects/move/{{ s['subject_id'] }}/up" title="Move up">▲</a>
-                {% endif %}
-                {% if not loop.last %}
-                <a href="/subjects/move/{{ s['subject_id'] }}/down" title="Move down">▼</a>
-                {% endif %}
             </td>
             <td class="del">
                 <form method="post" action="/subjects/delete/{{ s['subject_id'] }}"
@@ -48,9 +46,7 @@
     </form>
 
     <div class="db-box">
-        <h2>Database (.db)</h2>
-        <p class="hint">Everything — classes and their tasks for the week — is saved in <code>tracker.db</code>.
-        Export downloads that whole file; import replaces it with a file you picked.</p>
+        <h2>Import Save Files</h2>
         {% if error %}<p class="error">{{ error }}</p>{% endif %}
         <p><a class="button" href="/export">Export tracker.db</a></p>
         <form method="post" action="/import" enctype="multipart/form-data" class="add-form">

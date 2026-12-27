@@ -16,19 +16,27 @@ DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 @app.route('/')
 @app.route('/index')
 def index():
-    subjects = get_subjects()
-    tasks = get_tasks()
-    return render_template("index.html", subjects=subjects, tasks=tasks, days=DAYS)
+    rows = get_grid_rows()
+    saved = request.args.get('saved') == '1'
+    return render_template("index.html", rows=rows, days=DAYS, saved=saved)
 
 
-@app.route('/add', methods=['POST'])
-def add():
-    subject_id = request.form.get('subject_id', type=int)
-    day = request.form.get('day', type=int)
-    text = (request.form.get('text') or '').strip()
-    if subject_id is not None and day is not None and 0 <= day <= 6 and text:
-        add_task(subject_id, day, text)
-    return redirect(url_for('index'))
+@app.route('/save', methods=['POST'])
+def save():
+    """Write the whole grid (as typed into the text boxes) to tracker.db."""
+    rows = []
+    for s in get_subjects():
+        sid = s['subject_id']
+        cells = {}
+        for day in range(7):
+            raw = request.form.get(f'cell-{sid}-{day}', '')
+            lines = [line.strip() for line in raw.splitlines() if line.strip()]
+            # The ticked lines were posted as a comma list of line numbers (1-based).
+            ticked = {int(n) for n in request.form.get(f'done-{sid}-{day}', '').split(',') if n.strip().isdigit()}
+            cells[day] = [{'text': line, 'done': 1 if i + 1 in ticked else 0} for i, line in enumerate(lines)]
+        rows.append({'subject_id': sid, 'cells': cells})
+    save_grid(rows)
+    return redirect(url_for('index', saved='1'))
 
 
 @app.route('/toggle/<int:task_id>')
@@ -103,6 +111,14 @@ def import_db():
 @app.route('/about')
 def about():
     return render_template("about.html")
+
+@app.route('/hwt')
+def hwt():
+    return render_template("hwt.html")
+
+@app.route('/hwt2')
+def hwt2():
+    return render_template("hwt2.html")
 
 
 if __name__ == "__main__":

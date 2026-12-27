@@ -147,7 +147,7 @@ def clear_tables():
 
 # ---------------- HomeWork Calendar ----------------
 
-DEFAULT_SUBJECTS = ['Band', 'Navigate 9', 'ROBOTICS', 'History', 'Spanish', 'free Time']
+DEFAULT_SUBJECTS = ['Band', 'Navigate 9', 'ROBOTICS', 'History', 'Spanish', 'Free Time']
 
 
 def seed_subjects():
@@ -167,6 +167,49 @@ def get_subjects():
     subjects = cursor.fetchall()
     close_db()
     return subjects
+
+
+def get_grid_rows():
+    """The saved grid: one row per class, each with 7 cells of tasks (with done state)."""
+    open_db()
+    subjects = cursor.execute("SELECT subject_id, subject_name FROM subjects ORDER BY position, subject_id").fetchall()
+    cursor.execute("SELECT * FROM tasks ORDER BY task_id")
+    rows = cursor.fetchall()
+    close_db()
+    by_subject = {}
+    for row in rows:
+        by_subject.setdefault(row['subject_id'], {d: [] for d in range(7)})
+        by_subject[row['subject_id']][row['day']].append(row)
+    return [
+        {
+            'subject_id': s['subject_id'],
+            'subject_name': s['subject_name'],
+            'cells': by_subject.get(s['subject_id'], {d: [] for d in range(7)}),
+        }
+        for s in subjects
+    ]
+
+
+def save_grid(rows):
+    """Write the grid to tracker.db, keeping the ticked (done) state.
+
+    rows: list of {subject_id, cells: {day: [{'text': str, 'done': 0/1}, ...]}}.
+    The done state comes from the page (the ticked lines posted with the grid);
+    tasks whose text is no longer in the box are removed.
+    """
+    open_db()
+    execute("DELETE FROM tasks")
+    for row in rows:
+        sid = row['subject_id']
+        for day, items in row['cells'].items():
+            if not (0 <= day <= 6):
+                continue
+            for item in items:
+                text = (item.get('text') or '').strip()
+                if text:
+                    execute("INSERT INTO tasks (subject_id, day, text, done) VALUES (?, ?, ?, ?)",
+                            [sid, day, text, 1 if item.get('done') else 0])
+    close_db()
 
 
 def get_tasks():

@@ -1,2 +1,4 @@
 # HomeWork-Tracker-v3
-privately hosted HWT with instant saves to a lical and export files.
+HomeWork Calendar™ keeps a weekly list of homework/tasks for each class. <br>
+HomeWork Tracker v3 now lets you locally save your tasks as a file, and export it seperately.
+<b>DISCLAIMER</b>: <i>Python 3.9 or newer</i> is required to run this project.

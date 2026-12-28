@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}About - HomeWork Calendar™{% endblock %}
+
+{% block body %}
+<div class="header">
+            <a href="/" class="logo">HomeWork Calendar™</a>
+            <div class="header-right">
+                <a href="/subjects">Settings</a>
+                <a class="active" href="/about">About</a>
+                <a href="/">Calendar</a>
+            </div>
+        </div>
+<h1>About</h1>
+<p>HomeWork Calendar™ keeps a weekly list of homework/tasks for each class.</p>
+<p>HomeWork Tracker v3 now lets you locally save your tasks as a file, to be able to transfer to another device</p>
+<h4>DISCLAIMER</h4><p><b><i>Python 3.9 or newer</i></b> is required to run this project.</p>
+<h3 style="margin-left: 50px"><b>↓</b> Get your own <b>↓</b></h3>
+<a href="https://github.com/Andrewb2342/HomeWork-Tracker-v3" target="_blank"><img src="{{ url_for('static', filename='images/Git.png') }}" style="width:250px;height:90px;"></a>
+
+<h2>Previous Versions:</h2>
+<a href="/hwt" class="save-btn">HomeWork Tracker</a>
+<a href="/hwt2" class="save-btn">HomeWork Calendar (Tracker v2)</a>
+<a href="/" class="save-btn">HomeWork Tracker v3</a>
+{% endblock %}
